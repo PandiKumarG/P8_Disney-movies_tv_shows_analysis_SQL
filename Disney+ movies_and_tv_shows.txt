@@ -1,0 +1,187 @@
+# PROJECT 8 – DISNEY+ MOVIES AND TV SHOWS ANALYSIS USING SQL
+
+## 1. PROJECT OVERVIEW
+
+This project analyzes Disney+ movies and TV shows using PostgreSQL. The analysis focuses on content release trends, audience rating categories, rating popularity across content types, and monthly content additions to the platform.
+
+## 2. DATASET OVERVIEW
+
+**Dataset:** Disney+ Movies and TV Shows  
+**Database:** PostgreSQL  
+**Main table:** project_8_disney_movies_and_tv_shows
+
+The dataset contains 1,450 records and 12 columns.
+
+**Columns:**
+1. show_id
+2. type
+3. title
+4. director
+5. cast
+6. country
+7. date_added
+8. release_year
+9. rating
+10. duration
+11. listed_in
+12. description
+
+**Key dataset observations:**
+- The dataset contains 1,052 Movies and 398 TV Shows.
+- show_id uniquely identifies each title.
+- The release_year column contains release years ranging from 1928 to 2021.
+- The date_added column represents the date on which content was added to Disney+.
+- The date_added column contains 3 missing values.
+- The rating column contains 3 missing values.
+- The director, cast, and country columns also contain missing values.
+- The duration column represents movie duration in minutes and TV show duration in seasons.
+- The listed_in column contains genre and category information.
+
+## 3. PROJECT ANALYSIS
+
+### Q1. Identifying Above-Average Content Release Years
+
+**Business requirement:**
+
+Identify the release years in which the number of titles released is greater than the average yearly title count calculated across all distinct release years in the dataset.
+
+**Calculation sequence:**
+1. Calculate the total number of titles separately for each release year.
+2. Calculate the average of these yearly title counts across all distinct release years in the dataset.
+3. Identify release years whose individual title counts are greater than this overall average.
+
+**Output columns:**
+- release_year
+- release_count
+
+**Approach:**
+- Group records by release_year.
+- Count the number of titles for each release year.
+- Use a scalar subquery to calculate the average of the yearly title counts across all distinct release years.
+- Use HAVING to identify years whose title counts exceed the calculated average.
+- Sort the results by release_year.
+
+**SQL concepts used:**
+- Common Table Expressions (CTEs)
+- Subqueries
+- GROUP BY
+- COUNT
+- AVG
+- HAVING
+- CAST
+- ORDER BY
+
+### Q2. Content Distribution by Audience Category
+
+**Business requirement:**
+
+Analyze the distribution of Disney+ titles across audience suitability categories by matching each title's rating with a supplementary rating-mapping table.
+
+**Supporting table:** rating_category_mapping_temp
+
+The supplementary table maps the original audience ratings into broader audience categories.
+
+**Supporting table columns:**
+- rating
+- audience_category
+
+**Illustrative audience categories:**
+- General Audience
+- Parental Guidance
+- Teen Audience
+- Mature Audience
+- Not Rated
+
+**Output columns:**
+- audience_category
+- type
+- total_count
+
+**Approach:**
+- Create a supplementary rating-mapping table containing rating and audience_category.
+- Join the main dataset with the supplementary table using an INNER JOIN on the rating column.
+- Group the matched records by audience_category and type.
+- Count the number of titles in each combination.
+- Sort the results by audience_category and type.
+
+**SQL concepts used:**
+- Common Table Expressions (CTEs)
+- INNER JOIN
+- GROUP BY
+- COUNT
+- ORDER BY
+
+### Q3. Ranking Content Ratings by Content Type
+
+**Business requirement:**
+
+Identify the most frequently assigned audience ratings separately for Movies and TV Shows. Compare the number of titles associated with each rating within its respective content type.
+
+**Output columns:**
+- type
+- rating
+- title_count
+- rating_rank
+
+**Approach:**
+- Exclude records where rating is NULL.
+- Group records by type and rating.
+- Count the number of titles for each rating within each content type.
+- Apply DENSE_RANK() separately within Movies and TV Shows using PARTITION BY type.
+- Rank ratings based on title_count in descending order.
+- Sort the final results by type and rating_rank.
+
+**SQL concepts used:**
+- Common Table Expressions (CTEs)
+- GROUP BY
+- COUNT
+- Window Functions
+- DENSE_RANK()
+- PARTITION BY
+- ORDER BY
+
+### Q4. Monthly Content Addition Trends: Movies vs. TV Shows
+
+**Business requirement:**
+
+Compare the monthly additions of Movies and TV Shows to the Disney+ platform over time.
+
+**Output columns:**
+- Year
+- Month
+- total_count
+- movie_additions
+- tv_show_additions
+
+**Approach:**
+- Consider records with non-NULL date_added values.
+- Convert date_added from text into a date using TO_DATE() with the DD-Mon-YY format.
+- Extract the year and month from the converted date.
+- Retrieve monthly addition records separately for Movies and TV Shows.
+- Combine the two result sets using UNION ALL.
+- Group the combined records by year and month.
+- Use conditional aggregation with COUNT(CASE WHEN...) to calculate movie additions and TV show additions separately.
+- Calculate the combined monthly addition count.
+- Sort the results by year and month in ascending order.
+
+**SQL concepts used:**
+- Common Table Expressions (CTEs)
+- UNION ALL
+- TO_DATE()
+- EXTRACT()
+- GROUP BY
+- COUNT
+- Conditional Aggregation
+- CASE WHEN
+- ORDER BY
+
+## 4. TOOLS AND TECHNOLOGIES
+
+- PostgreSQL
+- SQL
+
+## 5. PROJECT OBJECTIVE
+
+The objective of this project is to apply SQL fundamentals and intermediate SQL concepts to practical content-analysis scenarios, derive meaningful insights from Disney+ movie and TV show data, and strengthen SQL query development and analytical problem-solving skills.
+
+**END OF DOCUMENT**
